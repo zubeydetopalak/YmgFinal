@@ -1,0 +1,66 @@
+sequenceDiagram
+    actor User as Kullanıcı (Client)
+    participant API as Backend API
+    participant DB as Veritabanı (SQLite/Postgers)
+
+    %% 1. Kayıt Olma İşlemi
+    Note over User, DB: 1. Kayıt ve Giriş İşlemleri
+    User->>API: POST /register {username, password}
+    API->>DB: Kullanıcıyı kontrol et (User.query)
+    alt Kullanıcı Zaten Var
+        DB-->>API: Kullanıcı mevcut
+        API-->>User: 400 Bad Request
+    else Yeni Kullanıcı
+        API->>DB: Yeni User Ekle & Kaydet
+        DB-->>API: Kayıt Başarılı
+        API-->>User: 201 Created
+    end
+
+    %% 2. Giriş Yapma İşlemi
+    User->>API: POST /login {username, password}
+    API->>DB: Kullanıcıyı Getir
+    DB-->>API: User Datası
+    API->>API: Şifre Kontrolü (Hash)
+    alt Şifre Doğru
+        API-->>User: 200 OK {token: "JWT_TOKEN..."}
+    else Hatalı Giriş
+        API-->>User: 401 Unauthorized
+    end
+
+    %% 3. Masa Oluşturma
+    Note over User, DB: 2. Masa Yönetimi (Token ile)
+    User->>API: POST /masalar {id: "masa1", masa_adi: "Bahçe 1"}
+    Note right of User: Header: Authorization Bearer <token>
+    API->>API: Token Doğrulama
+    API->>DB: Masa var mı kontrol et
+    alt Masa Yok
+        API->>DB: Yeni Masa Ekle
+        DB-->>API: Başarılı
+        API-->>User: 201 Created
+    else Masa Var
+        API-->>User: 400 Bad Request
+    end
+
+    %% 4. Yiyecek Atama (Sipariş Verme ve Bakiye Ekleme)
+    Note over User, DB: 3. Sipariş ve Bakiye Ekleme
+    User->>API: POST /siparis {masa_id: "masa1", urun_adi: "Kebap", tutar: 200}
+    API->>DB: SiparisKalemi tablosuna ekle
+    Note right of DB: Masa'nın toplam borcu artar
+    DB-->>API: Kaydedildi
+    API-->>User: 201 Created (Sipariş Eklendi)
+
+    %% 5. Ödeme Yapma (Bakiyeyi Düşürme)
+    Note over User, DB: 4. Ödeme Yapma
+    User->>API: POST /odeme {masa_id: "masa1", tutar: 200}
+    API->>DB: Masa.odenen_tutar alanını güncelle
+    Note right of DB: Kalan = Toplam Sipariş - Ödenen Tutar
+    DB-->>API: Güncellendi
+    API-->>User: 200 OK {kalan_bakiye: 0}
+
+    %% 6. Masayı Sıfırlama
+    Note over User, DB: 5. Masayı Sıfırlama (Yeni Müşteri İçin)
+    User->>API: DELETE /masalar/masa1/sifirla
+    API->>DB: Masa'ya ait tüm SiparisKalemi kayıtlarını Sil
+    API->>DB: Masa.odenen_tutar = 0 yap
+    DB-->>API: Temizlendi
+    API-->>User: 200 OK (Masa Sıfırlandı)

@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14-alpine
+    container_name: postress_db
+    environment:
+      POSTGRES_DB: smartbill_db
+      POSTGRES_USER: smartbill_user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5435:5432"
+    volumes:
+      # Veritabanı verilerinin kalıcı olması için volume
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartbill_user -d smartbill_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+  api:
+    build: ./backend
+    container_name: billi_api
+    command: python app.py
+    environment:
+      # API'nin veritabanına bağlanması için gerekli URI
+      DATABASE_URL: postgresql://smartbill_user:password@db/smartbill_db
+    ports:
+      - "5004:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Veritabanı hazır olana kadar bekle
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: billi_frontend
+    ports:
+      - "5010:80"
+    depends_on:
+      - api
+    restart: always
+
+volumes:
+  postgres_data:
