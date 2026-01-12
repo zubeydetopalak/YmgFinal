@@ -1,0 +1,9 @@
+1. **Girdi Doğrulama (Input Validation):** Kullanıcıdan alınan tüm verilerin (form girdileri, URL parametreleri vb.) sunucu tarafında mutlaka doğrulanması gerekir. SQL Enjeksiyonu ve XSS saldırılarına karşı verileri filtreleyin.
+
+2. **Hata Yönetimi (Error Handling):** Detaylı hata mesajlarını son kullanıcıya göstermekten kaçının. Bu mesajlar saldırganlara sistem yapısı hakkında bilgi verebilir. Hataları loglayın, kullanıcıya genel bir hata mesajı gösterin.
+
+3. **Bağımlılık Güncellemeleri:** Kullandığınız kütüphanelerin ve paketlerin güncel olduğundan emin olun. 'npm audit' veya benzeri araçlarla güvenlik açıklarına sahip eski sürümleri tespit edip güncelleyin.
+
+4. **HTTPS Kullanımı:** Veri iletimi sırasında güvenliği sağlamak için uygulamanızı mutlaka SSL/TLS sertifikası ile HTTPS üzerinden sunun. Bu, verilerin şifreli olarak taşınmasını sağlar.
+
+5. **Yetkilendirme ve Kimlik Doğrulama (AuthN & AuthZ):** Hassas verilere erişimi kısıtlayın. Güçlü parola politikaları uygulayın ve mümkünse Çok Faktörlü Kimlik Doğrulama (MFA) kullanın. Rol tabanlı erişim kontrolü (RBAC) ile kullanıcıların sadece ihtiyaç duydukları verilere erişmesini sağlayın.

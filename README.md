@@ -1,5 +1,7 @@
 Zübeyde Topalak - 02220224557
 
+***Uygulama swaggerını safari tarayıcısında değil chrome da çalıştırınız***
+
 ****Dockerda image oluşturma kodu******
 docker build -t smartbill_api .
 
